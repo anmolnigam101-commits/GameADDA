@@ -102,6 +102,7 @@ h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#22d3ee88
 <p id="note" role="status"></p>
 <div id="grid"></div>
 <h2>🏆 Top 5 this week</h2><div id="top"></div>
+<p style="text-align:center;margin-top:24px"><button id="pv">Privacy Policy</button> <button id="tm">Terms</button></p>
 </main>
 <dialog id="dlg">
 <form id="form">
@@ -113,19 +114,23 @@ h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#22d3ee88
 <textarea id="desc" maxlength="120" placeholder="How do you play it?"></textarea>
 <label>HTML game file (.html, up to 500 KB)<input id="file" type="file" accept=".html,.htm" required></label>
 <small id="msg" role="alert"></small>
+<small>By publishing you accept the Terms and confirm you have the right to share this game.</small>
 <button id="send">Publish</button>
 <button type="button" id="cancel">Close</button>
 </form>
 </dialog>
 <dialog id="lb"><form method="dialog"><b id="lbt"></b><div id="lbl"></div><button>Close</button></form></dialog>
-<dialog id="auth"><form method="dialog"><b>Your account</b><div id="signin" class="item"><input id="email" type="email" placeholder="Email" aria-label="Email"><input id="pass" type="password" placeholder="Password (6+ characters)" aria-label="Password"><button type="button" id="doin">Log in</button><button type="button" id="doup">Create account</button></div><div id="who" class="item"><input id="nick" maxlength="20" placeholder="Public nickname" aria-label="Nickname"><button type="button" id="nsave">Save nickname</button><button type="button" id="out">Log out</button></div><small id="amsg2" role="status"></small><button type="button" id="aclose2">Close</button></form></dialog>
+<dialog id="auth"><form method="dialog"><b>Your account</b><div id="signin" class="item"><input id="email" type="email" placeholder="Email" aria-label="Email"><input id="pass" type="password" placeholder="Password (6+ characters)" aria-label="Password"><button type="button" id="doin">Log in</button><button type="button" id="doup">Create account</button><small>By creating an account you accept the Terms and Privacy Policy. Under 18? Ask a parent first.</small></div><div id="who" class="item"><input id="nick" maxlength="20" placeholder="Public nickname" aria-label="Nickname"><button type="button" id="nsave">Save nickname</button><button type="button" id="out">Log out</button></div><small id="amsg2" role="status"></small><button type="button" id="aclose2">Close</button></form></dialog>
 <dialog id="admin"><div class="row" style="justify-content:space-between;align-items:center"><b>Admin panel</b><button id="aclose">Close</button></div>
 <p><input id="anntext" maxlength="140" placeholder="Announcement (leave empty to hide)" aria-label="Announcement"></p>
 <p><label><input id="upon" type="checkbox" style="width:auto"> Show the upload button</label></p>
-<button id="asave">Save settings</button><p id="amsg" role="status"></p><div id="alist"></div></dialog>
+<p><input id="contact" maxlength="80" placeholder="Public contact email" aria-label="Public contact email"></p>
+<button id="asave">Save settings</button><p id="amsg" role="status"></p><h3>Reports</h3><div id="rlist"></div><h3>Games</h3><div id="alist"></div></dialog>
+<dialog id="rdlg"><form method="dialog"><b>Report this game</b><textarea id="why" maxlength="200" placeholder="What is wrong with it?" aria-label="Reason"></textarea><small id="rmsg" role="status"></small><button type="button" id="rsend">Send report</button><button>Close</button></form></dialog>
+<dialog id="legal"><form method="dialog"><b id="ltitle"></b><div id="ltext" style="max-height:60vh;overflow:auto"></div><button>Close</button></form></dialog>
 <div id="pop" role="dialog" aria-modal="true"><div><h2 id="ptext" style="margin:0"></h2><button id="pnext">Next level</button><button id="pagain">Restart</button><button id="pexit">All games</button></div></div>
 <div id="player">
-<div id="bar"><button id="back">Back</button><b id="title"></b><span class="row"><button id="like"></button><button id="board" aria-label="Leaderboard">🏅</button></span><button id="again">Restart</button></div>
+<div id="bar"><button id="back">Back</button><b id="title"></b><span class="row"><button id="like"></button><button id="board" aria-label="Leaderboard">🏅</button><button id="rep" aria-label="Report this game">🚩</button></span><button id="again">Restart</button></div>
 <iframe id="frame" sandbox="allow-scripts" title="Game"></iframe>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -155,7 +160,7 @@ function swipe(f){let x,y;onpointerdown=e=>{x=e.clientX;y=e.clientY};onpointerup
   return `<meta name="viewport" content="width=device-width"><style>body{margin:0;padding:12px;background:#17152f;color:#fff;font:700 18px system-ui;text-align:center;touch-action:none;user-select:none}div{display:grid;gap:4px;max-width:min(420px,75vh);margin:auto}button{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:8px;background:#38346b;color:#fff;font-weight:800}</style><p></p><div></div><script>${lib};(${fn})()<\/script>`;
 }
 const builtIn=G.map(([name,icon,desc,fn],i)=>({id:'b'+i,name,icon,desc,by:'GameAdda',fn,cat:['Strategy','Puzzle','Arcade','Brain','Puzzle','Strategy','Puzzle','Brain','Brain','Word','Arcade'][i],levels:[1,2,3,4,6,7,8,10].includes(i)?(i==2||i==10?4:i==3?3:4):0}));
-let conf={hidden:[],featured:['b1','b2','b5'],ann:'',uploads:true},games=[],current='',cat='All',level=1,now=null,uid=null,owner=false,nick='',likeRows=[],totals={};
+let conf={hidden:[],featured:['b1','b2','b5'],ann:'',uploads:true,contact:''},reports=[],games=[],current='',cat='All',level=1,now=null,uid=null,owner=false,nick='',likeRows=[],totals={};
 const sb=window.supabase?window.supabase.createClient('https://siamkremzvbyznmhxfas.supabase.co','sb_publishable_WP_HD6EuwjGDxO0bpGMSHg_kdpWvkUU'):null;
 const el=(tag,text,click)=>{const e=document.createElement(tag);e.textContent=text;if(click)e.onclick=click;return e};
 const note=t=>$('note').textContent=t;
@@ -170,10 +175,10 @@ async function reload(){
   try{
     const [c,g,l,t,pr]=await Promise.all([sb.from('site_config').select('*').single(),sb.from('games').select('id,name,description,category,thumb,approved,owner').order('created_at',{ascending:false}),sb.from('likes').select('game_id,user_id'),sb.rpc('top_games'),sb.from('profiles').select('id,nickname,is_admin')]);
     const d=ok(c),people=Object.fromEntries(ok(pr).map(p=>[p.id,p]));
-    conf={hidden:d.hidden,featured:d.featured,ann:d.announcement,uploads:d.uploads};
+    conf={hidden:d.hidden,featured:d.featured,ann:d.announcement,uploads:d.uploads,contact:d.contact||''};
     owner=!!people[uid]?.is_admin;nick=people[uid]?.nickname||'';
     games=ok(g).map(x=>({id:x.id,name:x.name,desc:x.description,cat:x.category,img:x.thumb,approved:x.approved,by:people[x.owner]?.nickname||'Player'}));
-    likeRows=ok(l);totals=Object.fromEntries(ok(t).map(x=>[x.game_id,Number(x.total)]));note('');
+    likeRows=ok(l);reports=owner?(await sb.from('reports').select('id,game_id,reason').order('id',{ascending:false})).data||[]:[];totals=Object.fromEntries(ok(t).map(x=>[x.game_id,Number(x.total)]));note('');
   }catch(e){note('Could not reach the server. Built-in games still work.')}
   refresh();
 }
@@ -197,6 +202,10 @@ function heart(){$('like').textContent=(liked(now.id)?'❤️ ':'🤍 ')+likes(n
 async function act(job,done){$('amsg').textContent='Saving…';try{ok(await job());await reload();$('amsg').textContent=done}catch(e){$('amsg').textContent='Could not save. Try again.'}}
 const saveConf=c=>act(()=>sb.from('site_config').update(c).eq('id',1),'Saved.');
 function drawAdmin(){
+  $('rlist').replaceChildren(...(reports.length?reports.map(x=>{const g=games.find(g=>g.id===x.game_id),box=el('div',''),row=el('div','');box.className='item';row.className='row';
+    row.append(el('button','Hide game',()=>saveConf({hidden:[...new Set([...conf.hidden,x.game_id])]})),el('button','Dismiss',()=>act(()=>sb.from('reports').delete().eq('id',x.id),'Dismissed.')));
+    if(g)row.prepend(el('button','Test',()=>{$('admin').close();play(g)}));
+    box.append(el('b',g?g.name:'Unknown game'),el('small',x.reason),row);return box}):[el('p','No reports.')]));
   $('alist').replaceChildren(...all().map(g=>{
     const box=el('div',''),row=el('div',''),off=conf.hidden.includes(g.id),star=conf.featured.includes(g.id);box.className='item';row.className='row';
     box.append(el('b',g.name),el('small',(off?'Hidden ':'')+(star?'On banner ':'')+(live(g)?'':'Waiting for approval')));
@@ -228,7 +237,7 @@ async function board(){
 }
 function load(){$('pop').classList.remove('on');$('frame').srcdoc=build(now.fn,level)}
 async function play(g){
-  now=g;level=1;heart();$('pop').classList.remove('on');$('title').textContent=g.name;$('player').classList.add('on');$('frame').srcdoc='<p>Loading…</p>';
+  now=g;level=1;heart();$('rep').hidden=!!g.fn;$('pop').classList.remove('on');$('title').textContent=g.name;$('player').classList.add('on');$('frame').srcdoc='<p>Loading…</p>';
   const id=current=g.id;
   if(uid)sb.from('plays').insert({game_id:id}).then(()=>{});
   try{const html=g.fn?build(g.fn):ok(await sb.from('games').select('html').eq('id',id).single()).html;if(current===id)$('frame').srcdoc=html}
@@ -243,9 +252,31 @@ $('q').oninput=draw;
 $('luck').onclick=()=>{const l=list();play(l[Math.random()*l.length|0])};
 $('like').onclick=async()=>{if(needLogin())return;const id=now.id;try{ok(liked(id)?await sb.from('likes').delete().eq('user_id',uid).eq('game_id',id):await sb.from('likes').insert({game_id:id}));likeRows=ok(await sb.from('likes').select('game_id,user_id'));heart()}catch(e){}};
 $('board').onclick=board;
-$('adminbtn').onclick=()=>{$('amsg').textContent='';$('anntext').value=conf.ann;$('upon').checked=conf.uploads;drawAdmin();$('admin').showModal()};
+$('rep').onclick=()=>{if(needLogin())return;$('why').value='';$('rmsg').textContent='';$('rdlg').showModal()};
+$('rsend').onclick=async()=>{const reason=$('why').value.trim(),say=t=>$('rmsg').textContent=t;if(!reason)return say('Please write a reason.');
+  const x=await sb.from('reports').insert({game_id:now.id,reason});say(!x.error?'Thank you. The admin will check it.':x.error.code==='23505'?'You already reported this game.':'Could not send. Try again.')};
+const contact=()=>conf.contact||'the site admin';
+const legal=(title,items)=>{$('ltitle').textContent=title;$('ltext').replaceChildren(...items.map(t=>el('p',t)));$('legal').showModal()};
+$('pv').onclick=()=>legal('Privacy Policy',[
+  'Last updated: 28 December 2026.',
+  'What we store: your email and login details, nickname, uploaded games and pictures, scores, likes, plays and reports.',
+  'Why: to run accounts, leaderboards and uploads, and to keep the site safe. We do not sell your data and we show no ads at present.',
+  'Public: your nickname, games, scores and likes can be seen by others. Your email is not shown on the site.',
+  'Services we use: Supabase (database and login), Netlify (hosting), Google Fonts and jsDelivr. They may receive technical data such as your IP address. Your browser stores your login session.',
+  'Uploaded games are made by users and may connect to other sites. Never type passwords or personal details into a game.',
+  'Children: if you are under 18, use an account only with a parent or guardian’s permission.',
+  'To see, correct or delete your data, contact '+contact()+'.']);
+$('tm').onclick=()=>legal('Terms of Use',[
+  'Last updated: 28 December 2026.',
+  'By using GameAdda you accept these terms. If you are under 18, a parent or guardian must agree to them.',
+  'Upload only games and pictures you made or have permission to share.',
+  'Not allowed: abusive, sexual, hateful or violent content, gambling with real money, scams, malware, collecting personal data, or cheating on leaderboards.',
+  'We may reject, hide or delete any game or account. You keep ownership of your game and allow us to host and show it on this site.',
+  'The site is provided as it is, without guarantees. Games are made by many people and may have bugs.',
+  'Complaints and removal requests: use the report button or contact '+contact()+'.']);
+$('adminbtn').onclick=()=>{$('amsg').textContent='';$('anntext').value=conf.ann;$('contact').value=conf.contact;$('upon').checked=conf.uploads;drawAdmin();$('admin').showModal()};
 $('aclose').onclick=()=>$('admin').close();
-$('asave').onclick=()=>saveConf({announcement:$('anntext').value.trim(),uploads:$('upon').checked});
+$('asave').onclick=()=>saveConf({announcement:$('anntext').value.trim(),uploads:$('upon').checked,contact:$('contact').value.trim()});
 $('open').onclick=()=>{if(needLogin())return;$('msg').textContent='';$('dlg').showModal()};
 $('cancel').onclick=()=>$('dlg').close();
 $('form').onsubmit=async e=>{
